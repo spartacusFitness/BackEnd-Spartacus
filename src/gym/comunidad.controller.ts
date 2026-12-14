@@ -1,9 +1,10 @@
-import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard, type AuthedRequest } from '../auth/auth.guard.js';
 import { parse } from '../auth/auth.schemas.js';
 import { exigirRolEn, tieneRolEn } from '../common/permisos.js';
 import { CoachService } from './coach.service.js';
-import { mensajeSchema, rankingSchema, retoCrearSchema, retoEditarSchema } from './comunidad.schemas.js';
+import { animoSchema, comentarioSchema, mensajeSchema, moderarSchema, publicacionSchema, rankingSchema, reporteSchema, retoCrearSchema, retoEditarSchema } from './comunidad.schemas.js';
+import { MuroService } from './muro.service.js';
 import { ComunidadService } from './comunidad.service.js';
 
 const GESTION = ['admin', 'encargado'] as const;
@@ -14,6 +15,7 @@ export class ComunidadController {
   constructor(
     private readonly comunidad: ComunidadService,
     private readonly coach: CoachService,
+    private readonly muro: MuroService,
   ) {}
 
   /** Sede del socio + membresía vigente (sin ella la app queda bloqueada). */
@@ -72,6 +74,101 @@ export class ComunidadController {
   async escribir(@Req() req: AuthedRequest, @Body() body: unknown) {
     const { texto } = parse(mensajeSchema, body);
     return this.comunidad.enviar(req.auth.perfilId, await this.socioActivo(req), req.auth.perfilId, false, texto);
+  }
+
+  /* ---------------- Muro de la sede (socio) ---------------- */
+
+  /** GET /yo/muro?antesDe=<id> — publicaciones de su sede, de la más nueva a la más vieja. */
+  @Get('yo/muro')
+  async miMuro(@Req() req: AuthedRequest, @Query('antesDe') antesDe?: string) {
+    const n = Number(antesDe);
+    return this.muro.feed(await this.socioActivo(req), req.auth.perfilId, Number.isInteger(n) && n > 0 ? n : null);
+  }
+
+  /** POST /yo/muro/foto — enlace firmado para subir la foto (JPEG) de una publicación. */
+  @Post('yo/muro/foto')
+  async fotoMuro(@Req() req: AuthedRequest) {
+    return this.muro.urlSubida(await this.socioActivo(req), req.auth.perfilId);
+  }
+
+  /** POST /yo/muro { texto?, fotoPath?, logro?, retoId? } — publica (un logro o reto solo si de verdad lo tiene). */
+  @Post('yo/muro')
+  async publicar(@Req() req: AuthedRequest, @Body() body: unknown) {
+    return this.muro.publicar(req.auth.perfilId, await this.socioActivo(req), parse(publicacionSchema, body));
+  }
+
+  @Delete('yo/muro/:id')
+  @HttpCode(204)
+  async borrarPublicacion(@Req() req: AuthedRequest, @Param('id', ParseIntPipe) id: number) {
+    await this.muro.borrar({ perfilId: req.auth.perfilId }, await this.socioActivo(req), id, false);
+  }
+
+  @Put('yo/muro/:id/animo')
+  async animar(@Req() req: AuthedRequest, @Param('id', ParseIntPipe) id: number, @Body() body: unknown) {
+    return this.muro.animar(req.auth.perfilId, await this.socioActivo(req), id, parse(animoSchema, body).si);
+  }
+
+  @Get('yo/muro/:id/comentarios')
+  async comentarios(@Req() req: AuthedRequest, @Param('id', ParseIntPipe) id: number) {
+    return this.muro.comentarios(req.auth.perfilId, await this.socioActivo(req), id);
+  }
+
+  @Post('yo/muro/:id/comentarios')
+  async comentar(@Req() req: AuthedRequest, @Param('id', ParseIntPipe) id: number, @Body() body: unknown) {
+    return this.muro.comentar(req.auth.perfilId, await this.socioActivo(req), id, parse(comentarioSchema, body).texto);
+  }
+
+  @Delete('yo/muro/:id/comentarios/:cid')
+  @HttpCode(204)
+  async borrarComentario(@Req() req: AuthedRequest, @Param('id', ParseIntPipe) id: number, @Param('cid', ParseIntPipe) cid: number) {
+    await this.muro.borrarComentario({ perfilId: req.auth.perfilId }, await this.socioActivo(req), id, cid, false);
+  }
+
+  @Post('yo/muro/:id/reporte')
+  async reportar(@Req() req: AuthedRequest, @Param('id', ParseIntPipe) id: number, @Body() body: unknown) {
+    return this.muro.reportar(req.auth.perfilId, await this.socioActivo(req), id, parse(reporteSchema, body ?? {}).motivo ?? null);
+  }
+
+  /* ---------------- Muro: moderación (admin y encargado de la sede) ---------------- */
+
+  @Get('sedes/:id/muro')
+  muroAdmin(@Req() req: AuthedRequest, @Param('id') id: string, @Query('antesDe') antesDe?: string) {
+    exigirRolEn(req.auth, id, [...GESTION]);
+    const n = Number(antesDe);
+    return this.muro.feed(id, req.auth.perfilId, Number.isInteger(n) && n > 0 ? n : null, true);
+  }
+
+  @Get('sedes/:id/muro/reportadas')
+  muroReportadas(@Req() req: AuthedRequest, @Param('id') id: string) {
+    exigirRolEn(req.auth, id, [...GESTION]);
+    return this.muro.reportadas(id, req.auth.perfilId);
+  }
+
+  @Get('sedes/:id/muro/:pid/comentarios')
+  muroComentarios(@Req() req: AuthedRequest, @Param('id') id: string, @Param('pid', ParseIntPipe) pid: number) {
+    exigirRolEn(req.auth, id, [...GESTION]);
+    return this.muro.comentarios(req.auth.perfilId, id, pid, true);
+  }
+
+  @Patch('sedes/:id/muro/:pid')
+  @HttpCode(204)
+  async moderar(@Req() req: AuthedRequest, @Param('id') id: string, @Param('pid', ParseIntPipe) pid: number, @Body() body: unknown) {
+    exigirRolEn(req.auth, id, [...GESTION]);
+    await this.muro.moderar({ perfilId: req.auth.perfilId }, id, pid, parse(moderarSchema, body).oculta);
+  }
+
+  @Delete('sedes/:id/muro/:pid')
+  @HttpCode(204)
+  async borrarAdmin(@Req() req: AuthedRequest, @Param('id') id: string, @Param('pid', ParseIntPipe) pid: number) {
+    exigirRolEn(req.auth, id, [...GESTION]);
+    await this.muro.borrar({ perfilId: req.auth.perfilId }, id, pid, true);
+  }
+
+  @Delete('sedes/:id/muro/:pid/comentarios/:cid')
+  @HttpCode(204)
+  async borrarComentarioAdmin(@Req() req: AuthedRequest, @Param('id') id: string, @Param('pid', ParseIntPipe) pid: number, @Param('cid', ParseIntPipe) cid: number) {
+    exigirRolEn(req.auth, id, [...GESTION]);
+    await this.muro.borrarComentario({ perfilId: req.auth.perfilId }, id, pid, cid, true);
   }
 
   /* ---------------- Coach ---------------- */

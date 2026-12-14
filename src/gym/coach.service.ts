@@ -286,36 +286,62 @@ export class CoachService {
       r.coachPerfilId ? this.orm.Perfil.where({ id: r.coachPerfilId }).select('nombre').first() : Promise.resolve(null),
     ]);
     const items = dias.length ? await this.orm.RutinaEjercicio.where((e) => e.rutinaDiaId.in(dias.map((d) => d.id))).orderBy((e) => e.orden.asc()).all() : [];
-    const ej = new Map(cat.ejercicios.map((e) => [e.id, e]));
+    // La generó el propio socio desde su app (no un coach).
+    const propia = r.coachPerfilId === r.perfilId;
     return {
       id: r.id,
       nombre: r.nombre,
       notas: r.notas,
-      coach: coach?.nombre ?? null,
+      coach: propia ? null : (coach?.nombre ?? null),
+      propia,
       actualizada: r.updatedAt ?? r.createdAt,
       dias: dias.map((d) => ({
         diaSemana: d.diaSemana,
         categorias: d.categorias ? d.categorias.split(',') : [],
         notas: d.notas,
-        ejercicios: items
-          .filter((i) => i.rutinaDiaId === d.id)
-          .map((i) => {
-            const e = ej.get(i.ejercicioId);
-            return {
-              ejercicioId: i.ejercicioId,
-              nombre: e?.nombre ?? '',
-              categoria: e?.categoria ?? '',
-              equipo: e?.equipo ?? '',
-              maquina: e?.maquina ?? null,
-              series: i.series,
-              repeticiones: i.repeticiones,
-              descansoSeg: i.descansoSeg,
-              indicaciones: i.indicaciones,
-              indicacionesEjercicio: e?.indicaciones ?? null,
-            };
-          }),
+        ejercicios: this.conNombres(cat, items.filter((i) => i.rutinaDiaId === d.id)),
       })),
     };
+  }
+
+  /** Ejercicios de un día con nombre, equipo y máquina del catálogo de la sede. */
+  private conNombres(
+    cat: Awaited<ReturnType<CoachService['catalogo']>>,
+    items: { ejercicioId: number; series: number; repeticiones: string; descansoSeg?: number | null; indicaciones?: string | null }[],
+  ) {
+    const ej = new Map(cat.ejercicios.map((e) => [e.id, e]));
+    return items.map((i) => {
+      const e = ej.get(i.ejercicioId);
+      return {
+        ejercicioId: i.ejercicioId,
+        nombre: e?.nombre ?? '',
+        categoria: e?.categoria ?? '',
+        equipo: e?.equipo ?? '',
+        maquina: e?.maquina ?? null,
+        series: i.series,
+        repeticiones: i.repeticiones,
+        descansoSeg: i.descansoSeg ?? null,
+        indicaciones: i.indicaciones ?? null,
+        indicacionesEjercicio: e?.indicaciones ?? null,
+      };
+    });
+  }
+
+  /**
+   * El socio genera su rutina con el MISMO generador que usa el coach (sus metas, nivel, edad, salud y el
+   * catálogo de la sede). Devuelve la propuesta y cómo se verá, para que la acepte o genere otra.
+   */
+  async sugerirRutinaSocio(perfilId: string, sedeId: string, dias?: number) {
+    const [g, cat] = await Promise.all([this.sugerirRutina(perfilId, sedeId, true, dias), this.catalogo(sedeId)]);
+    const vista = {
+      nombre: g.rutina.nombre,
+      notas: g.rutina.notas ?? null,
+      coach: null,
+      propia: true,
+      actualizada: new Date(),
+      dias: g.rutina.dias.map((d) => ({ diaSemana: d.diaSemana, categorias: d.categorias, notas: d.notas ?? null, ejercicios: this.conNombres(cat, d.ejercicios) })),
+    };
+    return { ...g, vista };
   }
 
   /**

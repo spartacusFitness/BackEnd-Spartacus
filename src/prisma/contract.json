@@ -4,12 +4,32 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "AccesoChecador": {
+      "model": "AccesoChecador",
+      "namespace": "public"
+    },
+    "AperturaPuerta": {
+      "model": "AperturaPuerta",
+      "namespace": "public"
+    },
     "Asistencia": {
       "model": "Asistencia",
       "namespace": "public"
     },
     "Bitacora": {
       "model": "Bitacora",
+      "namespace": "public"
+    },
+    "Checador": {
+      "model": "Checador",
+      "namespace": "public"
+    },
+    "ChecadorUsuario": {
+      "model": "ChecadorUsuario",
+      "namespace": "public"
+    },
+    "ComandoChecador": {
+      "model": "ComandoChecador",
       "namespace": "public"
     },
     "DiaCerrado": {
@@ -52,6 +72,10 @@
       "model": "PagoDetalle",
       "namespace": "public"
     },
+    "PaseVisita": {
+      "model": "PaseVisita",
+      "namespace": "public"
+    },
     "Perfil": {
       "model": "Perfil",
       "namespace": "public"
@@ -70,6 +94,22 @@
     },
     "PromocionProducto": {
       "model": "PromocionProducto",
+      "namespace": "public"
+    },
+    "Publicacion": {
+      "model": "Publicacion",
+      "namespace": "public"
+    },
+    "PublicacionComentario": {
+      "model": "PublicacionComentario",
+      "namespace": "public"
+    },
+    "PublicacionReaccion": {
+      "model": "PublicacionReaccion",
+      "namespace": "public"
+    },
+    "PublicacionReporte": {
+      "model": "PublicacionReporte",
       "namespace": "public"
     },
     "Recepcionista": {
@@ -287,6 +327,297 @@
           }
         },
         "models": {
+          "AccesoChecador": {
+            "fields": {
+              "alerta": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "contado": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "hora": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "perfilId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "pin": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "repetido": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "sedeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "verificacion": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "alerta": {
+                  "column": "alerta"
+                },
+                "contado": {
+                  "column": "contado"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "hora": {
+                  "column": "hora"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "perfilId": {
+                  "column": "perfilId"
+                },
+                "pin": {
+                  "column": "pin"
+                },
+                "repetido": {
+                  "column": "repetido"
+                },
+                "sedeId": {
+                  "column": "sedeId"
+                },
+                "sn": {
+                  "column": "sn"
+                },
+                "verificacion": {
+                  "column": "verificacion"
+                }
+              },
+              "namespaceId": "public",
+              "table": "AccesoChecador"
+            }
+          },
+          "AperturaPuerta": {
+            "fields": {
+              "actorPerfilId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "comandoId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "detalle": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "motivo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "paseId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "perfilId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "razones": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "recepcionistaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "resultado": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sedeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sospechosa": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "turnoId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "actorPerfilId": {
+                  "column": "actorPerfilId"
+                },
+                "comandoId": {
+                  "column": "comandoId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "detalle": {
+                  "column": "detalle"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "motivo": {
+                  "column": "motivo"
+                },
+                "paseId": {
+                  "column": "paseId"
+                },
+                "perfilId": {
+                  "column": "perfilId"
+                },
+                "razones": {
+                  "column": "razones"
+                },
+                "recepcionistaId": {
+                  "column": "recepcionistaId"
+                },
+                "resultado": {
+                  "column": "resultado"
+                },
+                "sedeId": {
+                  "column": "sedeId"
+                },
+                "sn": {
+                  "column": "sn"
+                },
+                "sospechosa": {
+                  "column": "sospechosa"
+                },
+                "turnoId": {
+                  "column": "turnoId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "AperturaPuerta"
+            }
+          },
           "Asistencia": {
             "fields": {
               "createdAt": {
@@ -496,6 +827,456 @@
               },
               "namespaceId": "public",
               "table": "Bitacora"
+            }
+          },
+          "Checador": {
+            "fields": {
+              "activo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "attlogStamp": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "firmware": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "inventarioEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "ip": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ipPermitida": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nombre": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "operlogStamp": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "pinsProtegidos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rostros": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "sedeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ultimaConexion": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "usuarios": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "sede": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sedeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Sede",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "activo": {
+                  "column": "activo"
+                },
+                "attlogStamp": {
+                  "column": "attlogStamp"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "firmware": {
+                  "column": "firmware"
+                },
+                "inventarioEn": {
+                  "column": "inventarioEn"
+                },
+                "ip": {
+                  "column": "ip"
+                },
+                "ipPermitida": {
+                  "column": "ipPermitida"
+                },
+                "nombre": {
+                  "column": "nombre"
+                },
+                "operlogStamp": {
+                  "column": "operlogStamp"
+                },
+                "pinsProtegidos": {
+                  "column": "pinsProtegidos"
+                },
+                "rostros": {
+                  "column": "rostros"
+                },
+                "sedeId": {
+                  "column": "sedeId"
+                },
+                "sn": {
+                  "column": "sn"
+                },
+                "ultimaConexion": {
+                  "column": "ultimaConexion"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "usuarios": {
+                  "column": "usuarios"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Checador"
+            }
+          },
+          "ChecadorUsuario": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nombre": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "perfilId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "pin": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "quitado": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "quitadoEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "rostroEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "sn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "nombre": {
+                  "column": "nombre"
+                },
+                "perfilId": {
+                  "column": "perfilId"
+                },
+                "pin": {
+                  "column": "pin"
+                },
+                "quitado": {
+                  "column": "quitado"
+                },
+                "quitadoEn": {
+                  "column": "quitadoEn"
+                },
+                "rostroEn": {
+                  "column": "rostroEn"
+                },
+                "sn": {
+                  "column": "sn"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ChecadorUsuario"
+            }
+          },
+          "ComandoChecador": {
+            "fields": {
+              "codigo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "comando": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "enviadoEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "estado": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "intentos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "perfilId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "pin": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "respondidoEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "sn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "codigo": {
+                  "column": "codigo"
+                },
+                "comando": {
+                  "column": "comando"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "enviadoEn": {
+                  "column": "enviadoEn"
+                },
+                "estado": {
+                  "column": "estado"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "intentos": {
+                  "column": "intentos"
+                },
+                "perfilId": {
+                  "column": "perfilId"
+                },
+                "pin": {
+                  "column": "pin"
+                },
+                "respondidoEn": {
+                  "column": "respondidoEn"
+                },
+                "sn": {
+                  "column": "sn"
+                },
+                "tipo": {
+                  "column": "tipo"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ComandoChecador"
             }
           },
           "DiaCerrado": {
@@ -1767,6 +2548,96 @@
               "table": "PagoDetalle"
             }
           },
+          "PaseVisita": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "pagoId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "perfilId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "sedeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "usadoEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "venceEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "pagoId": {
+                  "column": "pagoId"
+                },
+                "perfilId": {
+                  "column": "perfilId"
+                },
+                "sedeId": {
+                  "column": "sedeId"
+                },
+                "usadoEn": {
+                  "column": "usadoEn"
+                },
+                "venceEn": {
+                  "column": "venceEn"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PaseVisita"
+            }
+          },
           "Perfil": {
             "fields": {
               "alturaCm": {
@@ -1845,6 +2716,30 @@
                   "kind": "scalar"
                 }
               },
+              "pinChecador": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "rostroEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "rostroPath": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "sedeId": {
                 "nullable": true,
                 "type": {
@@ -1897,6 +2792,21 @@
                 },
                 "to": {
                   "model": "Asistencia",
+                  "namespace": "public"
+                }
+              },
+              "comentarios": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "perfilId"
+                  ]
+                },
+                "to": {
+                  "model": "PublicacionComentario",
                   "namespace": "public"
                 }
               },
@@ -1957,6 +2867,51 @@
                 },
                 "to": {
                   "model": "Mensaje",
+                  "namespace": "public"
+                }
+              },
+              "publicaciones": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "perfilId"
+                  ]
+                },
+                "to": {
+                  "model": "Publicacion",
+                  "namespace": "public"
+                }
+              },
+              "reacciones": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "perfilId"
+                  ]
+                },
+                "to": {
+                  "model": "PublicacionReaccion",
+                  "namespace": "public"
+                }
+              },
+              "reportes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "perfilId"
+                  ]
+                },
+                "to": {
+                  "model": "PublicacionReporte",
                   "namespace": "public"
                 }
               },
@@ -2101,6 +3056,15 @@
                 },
                 "objetivo": {
                   "column": "objetivo"
+                },
+                "pinChecador": {
+                  "column": "pinChecador"
+                },
+                "rostroEn": {
+                  "column": "rostroEn"
+                },
+                "rostroPath": {
+                  "column": "rostroPath"
                 },
                 "sedeId": {
                   "column": "sedeId"
@@ -2779,6 +3743,469 @@
               },
               "namespaceId": "public",
               "table": "PromocionProducto"
+            }
+          },
+          "Publicacion": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "fotoPath": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "oculta": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "perfilId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "ref": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sedeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "texto": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "comentarios": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "publicacionId"
+                  ]
+                },
+                "to": {
+                  "model": "PublicacionComentario",
+                  "namespace": "public"
+                }
+              },
+              "perfil": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "perfilId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Perfil",
+                  "namespace": "public"
+                }
+              },
+              "reacciones": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "publicacionId"
+                  ]
+                },
+                "to": {
+                  "model": "PublicacionReaccion",
+                  "namespace": "public"
+                }
+              },
+              "reportes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "publicacionId"
+                  ]
+                },
+                "to": {
+                  "model": "PublicacionReporte",
+                  "namespace": "public"
+                }
+              },
+              "sede": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sedeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Sede",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "fotoPath": {
+                  "column": "fotoPath"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "oculta": {
+                  "column": "oculta"
+                },
+                "perfilId": {
+                  "column": "perfilId"
+                },
+                "ref": {
+                  "column": "ref"
+                },
+                "sedeId": {
+                  "column": "sedeId"
+                },
+                "texto": {
+                  "column": "texto"
+                },
+                "tipo": {
+                  "column": "tipo"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Publicacion"
+            }
+          },
+          "PublicacionComentario": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "perfilId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicacionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "texto": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "perfil": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "perfilId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Perfil",
+                  "namespace": "public"
+                }
+              },
+              "publicacion": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "publicacionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Publicacion",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "perfilId": {
+                  "column": "perfilId"
+                },
+                "publicacionId": {
+                  "column": "publicacionId"
+                },
+                "texto": {
+                  "column": "texto"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PublicacionComentario"
+            }
+          },
+          "PublicacionReaccion": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "perfilId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicacionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "perfil": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "perfilId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Perfil",
+                  "namespace": "public"
+                }
+              },
+              "publicacion": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "publicacionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Publicacion",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "perfilId": {
+                  "column": "perfilId"
+                },
+                "publicacionId": {
+                  "column": "publicacionId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PublicacionReaccion"
+            }
+          },
+          "PublicacionReporte": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "motivo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "perfilId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicacionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "perfil": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "perfilId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Perfil",
+                  "namespace": "public"
+                }
+              },
+              "publicacion": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "publicacionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Publicacion",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "motivo": {
+                  "column": "motivo"
+                },
+                "perfilId": {
+                  "column": "perfilId"
+                },
+                "publicacionId": {
+                  "column": "publicacionId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PublicacionReporte"
             }
           },
           "Recepcionista": {
@@ -3815,6 +5242,21 @@
               }
             },
             "relations": {
+              "checadores": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sedeId"
+                  ]
+                },
+                "to": {
+                  "model": "Checador",
+                  "namespace": "public"
+                }
+              },
               "diasCerrados": {
                 "cardinality": "1:N",
                 "on": {
@@ -3932,6 +5374,21 @@
                 },
                 "to": {
                   "model": "Promocion",
+                  "namespace": "public"
+                }
+              },
+              "publicaciones": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sedeId"
+                  ]
+                },
+                "to": {
+                  "model": "Publicacion",
                   "namespace": "public"
                 }
               },
@@ -4393,6 +5850,16 @@
       "public": {
         "entries": {
           "rls": {
+            "AccesoChecador": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "AccesoChecador"
+            },
+            "AperturaPuerta": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "AperturaPuerta"
+            },
             "Asistencia": {
               "kind": "rls",
               "namespaceId": "public",
@@ -4402,6 +5869,21 @@
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "Bitacora"
+            },
+            "Checador": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "Checador"
+            },
+            "ChecadorUsuario": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "ChecadorUsuario"
+            },
+            "ComandoChecador": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "ComandoChecador"
             },
             "DiaCerrado": {
               "kind": "rls",
@@ -4453,6 +5935,11 @@
               "namespaceId": "public",
               "tableName": "PagoDetalle"
             },
+            "PaseVisita": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "PaseVisita"
+            },
             "Perfil": {
               "kind": "rls",
               "namespaceId": "public",
@@ -4477,6 +5964,26 @@
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "PromocionProducto"
+            },
+            "Publicacion": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "Publicacion"
+            },
+            "PublicacionComentario": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "PublicacionComentario"
+            },
+            "PublicacionReaccion": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "PublicacionReaccion"
+            },
+            "PublicacionReporte": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "PublicacionReporte"
             },
             "Recepcionista": {
               "kind": "rls",
@@ -4535,6 +6042,209 @@
             }
           },
           "table": {
+            "AccesoChecador": {
+              "columns": {
+                "alerta": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "contado": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "hora": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "perfilId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "pin": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "repetido": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "sedeId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "sn": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "verificacion": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "sn",
+                    "pin",
+                    "hora"
+                  ]
+                }
+              ]
+            },
+            "AperturaPuerta": {
+              "columns": {
+                "actorPerfilId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "comandoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "detalle": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "motivo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "paseId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "perfilId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "razones": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "recepcionistaId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "resultado": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pendiente"
+                  },
+                  "nullable": false
+                },
+                "sedeId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "sn": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "sospechosa": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "turnoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Asistencia": {
               "checks": [
                 {
@@ -4693,6 +6403,325 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Checador": {
+              "columns": {
+                "activo": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "attlogStamp": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "firmware": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "inventarioEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "ip": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "ipPermitida": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "nombre": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "operlogStamp": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "pinsProtegidos": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "rostros": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "sedeId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "sn": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "ultimaConexion": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "usuarios": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Checador_sedeId_idx_d8464762"
+                  },
+                  "source": {
+                    "columns": [
+                      "sedeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Checador"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Sede"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "sedeId"
+                  ],
+                  "name": "Checador_sedeId_idx_d8464762",
+                  "prefix": "Checador_sedeId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "sn"
+                ]
+              },
+              "uniques": []
+            },
+            "ChecadorUsuario": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nombre": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "perfilId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "pin": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "quitado": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "quitadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "rostroEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "sn": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "sn",
+                    "pin"
+                  ]
+                }
+              ]
+            },
+            "ComandoChecador": {
+              "columns": {
+                "codigo": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "comando": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "enviadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "estado": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pendiente"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "intentos": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "perfilId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "pin": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "respondidoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "sn": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -5795,6 +7824,70 @@
               },
               "uniques": []
             },
+            "PaseVisita": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "pagoId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "perfilId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "sedeId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "usadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "venceEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Perfil": {
               "columns": {
                 "alturaCm": {
@@ -5857,6 +7950,24 @@
                   "nullable": true
                 },
                 "objetivo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "pinChecador": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "rostroEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "rostroPath": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -5957,6 +8068,11 @@
                 {
                   "columns": [
                     "userId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "pinChecador"
                   ]
                 }
               ]
@@ -6488,6 +8604,471 @@
                   "columns": [
                     "promocionId",
                     "productoId"
+                  ]
+                }
+              ]
+            },
+            "Publicacion": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "fotoPath": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "oculta": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "perfilId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "ref": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "sedeId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "texto": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Publicacion_sedeId_idx_d8464762"
+                  },
+                  "source": {
+                    "columns": [
+                      "sedeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Publicacion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Sede"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Publicacion_perfilId_idx_18f1fe5e"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "perfilId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Publicacion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Perfil"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "perfilId"
+                  ],
+                  "name": "Publicacion_perfilId_idx_18f1fe5e",
+                  "prefix": "Publicacion_perfilId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sedeId",
+                    "createdAt"
+                  ],
+                  "name": "Publicacion_sedeId_createdAt_idx_4003358b",
+                  "prefix": "Publicacion_sedeId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sedeId"
+                  ],
+                  "name": "Publicacion_sedeId_idx_d8464762",
+                  "prefix": "Publicacion_sedeId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "PublicacionComentario": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "perfilId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "publicacionId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "texto": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PublicacionComentario_publicacionId_idx_a4fbf198"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "publicacionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PublicacionComentario"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Publicacion"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "PublicacionComentario_perfilId_idx_18f1fe5e"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "perfilId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PublicacionComentario"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Perfil"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "perfilId"
+                  ],
+                  "name": "PublicacionComentario_perfilId_idx_18f1fe5e",
+                  "prefix": "PublicacionComentario_perfilId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "publicacionId"
+                  ],
+                  "name": "PublicacionComentario_publicacionId_idx_a4fbf198",
+                  "prefix": "PublicacionComentario_publicacionId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "PublicacionReaccion": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "perfilId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "publicacionId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PublicacionReaccion_publicacionId_idx_a4fbf198"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "publicacionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PublicacionReaccion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Publicacion"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "PublicacionReaccion_perfilId_idx_18f1fe5e"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "perfilId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PublicacionReaccion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Perfil"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "perfilId"
+                  ],
+                  "name": "PublicacionReaccion_perfilId_idx_18f1fe5e",
+                  "prefix": "PublicacionReaccion_perfilId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "publicacionId"
+                  ],
+                  "name": "PublicacionReaccion_publicacionId_idx_a4fbf198",
+                  "prefix": "PublicacionReaccion_publicacionId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "publicacionId",
+                    "perfilId"
+                  ]
+                }
+              ]
+            },
+            "PublicacionReporte": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "motivo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "perfilId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "publicacionId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PublicacionReporte_publicacionId_idx_a4fbf198"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "publicacionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PublicacionReporte"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Publicacion"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "PublicacionReporte_perfilId_idx_18f1fe5e"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "perfilId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PublicacionReporte"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Perfil"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "perfilId"
+                  ],
+                  "name": "PublicacionReporte_perfilId_idx_18f1fe5e",
+                  "prefix": "PublicacionReporte_perfilId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "publicacionId"
+                  ],
+                  "name": "PublicacionReporte_publicacionId_idx_a4fbf198",
+                  "prefix": "PublicacionReporte_publicacionId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "publicacionId",
+                    "perfilId"
                   ]
                 }
               ]
@@ -7805,12 +10386,40 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "bee570c7ce8e2d378da10891b9c674395b23d9e783aa8e51e1e8c1e2ec0aac4c"
+    "storageHash": "cc3346bfca8b66a18faa1b56efd518df2bbc18b10a13bcd360524e3dc0ac3f9f"
   },
   "execution": {
-    "executionHash": "a432aa170f4fc4eba61286b002058ad5035fec24f3ca53db3130d347e6de6c86",
+    "executionHash": "fb3bcc9071cf34d1836bf65182fcfd2b4c8fce5c81110cbb3e050560edc7852d",
     "mutations": {
       "defaults": [
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "AccesoChecador",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "AperturaPuerta",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
         {
           "onCreate": {
             "id": "timestampNow",
@@ -7835,6 +10444,76 @@
           },
           "ref": {
             "entry": "Bitacora",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Checador",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Checador",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ChecadorUsuario",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ComandoChecador",
             "field": "createdAt",
             "namespace": "public"
           }
@@ -7995,6 +10674,20 @@
             }
           },
           "ref": {
+            "entry": "PaseVisita",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "Perfil",
             "field": "createdAt",
             "namespace": "public"
@@ -8134,6 +10827,62 @@
           "ref": {
             "entry": "Promocion",
             "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Publicacion",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "PublicacionComentario",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "PublicacionReaccion",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "PublicacionReporte",
+            "field": "createdAt",
             "namespace": "public"
           }
         },

@@ -245,6 +245,22 @@ export class CoachController {
     return this.coach.ficha(req.auth.perfilId, await this.socioActivo(req), true);
   }
 
+  /** POST /yo/rutina/generar { dias? } — el socio pide una propuesta al mismo generador del coach (no se guarda). */
+  @Post('yo/rutina/generar')
+  @HttpCode(200)
+  async miRutinaGenerar(@Req() req: AuthedRequest, @Body() body: unknown) {
+    const sedeId = await this.socioActivo(req);
+    const { dias } = parse(generarRutinaSchema, body ?? {});
+    return this.coach.sugerirRutinaSocio(req.auth.perfilId, sedeId, dias);
+  }
+
+  /** PUT /yo/rutina — el socio acepta la propuesta; la anterior (aunque sea del coach) queda en el historial. */
+  @Put('yo/rutina')
+  async miRutina(@Req() req: AuthedRequest, @Body() body: unknown) {
+    const sedeId = await this.socioActivo(req);
+    return this.coach.guardarRutina({ perfilId: req.auth.perfilId }, sedeId, req.auth.perfilId, parse(rutinaSchema, body));
+  }
+
   /** GET /yo/nutricion — recomendación orientativa (calorías, macros, agua e ideas sin sus alérgenos). */
   @Get('yo/nutricion')
   async miNutricion(@Req() req: AuthedRequest) {

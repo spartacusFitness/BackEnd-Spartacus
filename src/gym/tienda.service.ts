@@ -31,6 +31,9 @@ export interface ItemVenta {
 }
 
 /** Productos, inventario, promociones y ventas en mostrador. */
+/** Cuánto dura sin usarse el pase para abrirle la puerta a una visita vendida. */
+const PASE_VISITA_MS = 2 * 60 * 60_000;
+
 @Injectable()
 export class TiendaService {
   constructor(
@@ -218,7 +221,14 @@ export class TiendaService {
           recepcionistaId: turno.recepcionistaId,
         })),
       );
-      return { pagoId: pago.id, total, detalles };
+      // Visitas (servicio con ícono "visita"): no tienen cara en el checador, así que cada una
+      // deja un pase de un solo uso para que recepción le abra la puerta.
+      const visitas = Math.min(20, [...salida].filter(([id]) => productos.get(id)!.icono === 'visita').reduce((s, [, n]) => s + n, 0));
+      if (visitas) {
+        const venceEn = new Date(Date.now() + PASE_VISITA_MS);
+        await tx.orm.public.PaseVisita.createAll(Array.from({ length: visitas }, () => ({ sedeId, perfilId: input.perfilId ?? null, pagoId: pago.id, venceEn, usadoEn: null })));
+      }
+      return { pagoId: pago.id, total, detalles, pasesVisita: visitas };
     });
 
     await this.bitacora.registrar({ sedeId, actorPerfilId: actor.perfilId, recepcionistaId: turno.recepcionistaId, accion: 'venta.productos', entidad: 'Pago', entidadId: resultado.pagoId, datos: { total: resultado.total, metodo: input.metodo, items: resultado.detalles.map((d) => `${d.cantidad}× ${d.descripcion}`) } });

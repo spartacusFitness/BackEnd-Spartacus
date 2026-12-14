@@ -18,3 +18,16 @@ export const mensajeSchema = z.object({
 });
 
 export const rankingSchema = z.object({ participar: z.boolean() });
+
+export const publicacionSchema = z.object({
+  texto: opcional(500),
+  fotoPath: z.string().max(200).nullable().optional(),
+  logro: z.string().max(40).nullable().optional(),
+  retoId: z.number().int().positive().nullable().optional(),
+});
+export const comentarioSchema = z.object({
+  texto: z.string().trim().min(1, { error: 'Escribe tu comentario.' }).max(300, { error: 'Máximo 300 caracteres.' }),
+});
+export const animoSchema = z.object({ si: z.boolean() });
+export const reporteSchema = z.object({ motivo: opcional(200) });
+export const moderarSchema = z.object({ oculta: z.boolean() });

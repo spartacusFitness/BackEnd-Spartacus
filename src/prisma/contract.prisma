@@ -95,6 +95,8 @@ model Sede {
   rutinas         Rutina[]
   retos           Reto[]
   mensajes        Mensaje[]
+  publicaciones   Publicacion[]
+  checadores      Checador[]
   createdAt       DateTime           @default(now()) @onCreate(now())
   updatedAt       temporal.UpdatedAt
 
@@ -214,8 +216,18 @@ model Perfil {
   sexo            String?
   /// aceptó aparecer en el ranking de su sede (con su apodo)
   enRanking       Boolean                @default(false)
+  /// número con el que lo conoce el checador facial (lo asigna el sistema, desde 100000)
+  pinChecador     Int?                   @unique
+  /// foto de rostro en el bucket PRIVADO "rostros" (dato biométrico)
+  rostroPath      String?
+  /// cuándo se tomó la foto actual (el checador se actualiza si cambia)
+  rostroEn        DateTime?
   retos           RetoInscripcion[]
   mensajes        Mensaje[]
+  publicaciones   Publicacion[]
+  reacciones      PublicacionReaccion[]
+  comentarios     PublicacionComentario[]
+  reportes        PublicacionReporte[]
   salud           Salud?
   mediciones      Medicion[]
   rutinas         Rutina[]
@@ -580,6 +592,207 @@ model Mensaje {
   /// la otra parte ya lo vio
   leido     Boolean  @default(false)
   createdAt DateTime @default(now()) @onCreate(now())
+
+  @@rls
+}
+
+// ---------------- Muro de la comunidad (red social de cada sede) ----------------
+
+/// Publicación en el muro de la sede. Solo la ven socios vigentes y el personal de esa sede.
+model Publicacion {
+  id          Int                     @id @default(autoincrement())
+  sedeId      String
+  sede        Sede                    @relation(fields: [sedeId], references: [id])
+  perfilId    Uuid
+  perfil      Perfil                  @relation(fields: [perfilId], references: [id], onDelete: Cascade)
+  /// texto | logro | reto
+  tipo        String
+  texto       String?
+  /// foto en el bucket público "muro" (<sede>/<perfil>/<hora>.jpg)
+  fotoPath    String?
+  /// clave del logro compartido (logros.ts) o id del reto cumplido
+  ref         String?
+  /// oculta por reportes de otros socios o por la administración
+  oculta      Boolean                 @default(false)
+  reacciones  PublicacionReaccion[]
+  comentarios PublicacionComentario[]
+  reportes    PublicacionReporte[]
+  createdAt   DateTime                @default(now()) @onCreate(now())
+
+  @@index([sedeId, createdAt])
+  @@rls
+}
+
+/// "Ánimo" (me gusta) de un socio a una publicación: uno por persona.
+model PublicacionReaccion {
+  id            Int         @id @default(autoincrement())
+  publicacionId Int
+  publicacion   Publicacion @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
+  perfilId      Uuid
+  perfil        Perfil      @relation(fields: [perfilId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now()) @onCreate(now())
+
+  @@unique([publicacionId, perfilId])
+  @@rls
+}
+
+model PublicacionComentario {
+  id            Int         @id @default(autoincrement())
+  publicacionId Int
+  publicacion   Publicacion @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
+  perfilId      Uuid
+  perfil        Perfil      @relation(fields: [perfilId], references: [id], onDelete: Cascade)
+  texto         String
+  createdAt     DateTime    @default(now()) @onCreate(now())
+
+  @@index([publicacionId])
+  @@rls
+}
+
+/// Reporte de un socio a una publicación (con 3 se oculta sola hasta que la administración decida).
+model PublicacionReporte {
+  id            Int         @id @default(autoincrement())
+  publicacionId Int
+  publicacion   Publicacion @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
+  perfilId      Uuid
+  perfil        Perfil      @relation(fields: [perfilId], references: [id], onDelete: Cascade)
+  motivo        String?
+  createdAt     DateTime    @default(now()) @onCreate(now())
+
+  @@unique([publicacionId, perfilId])
+  @@rls
+}
+
+// ---------------- Checador facial (ZKTeco, protocolo PUSH) ----------------
+
+/// Checador facial. Llama al backend (/iclock/*) y se identifica con su número de serie.
+model Checador {
+  sn              String             @id
+  sedeId          String
+  sede            Sede               @relation(fields: [sedeId], references: [id])
+  nombre          String
+  activo          Boolean            @default(true)
+  /// PINs que el sistema nunca toca (administradores del equipo), separados por coma
+  pinsProtegidos  String             @default("")
+  /// si se indica, solo se aceptan peticiones desde esa IP
+  ipPermitida     String?
+  ultimaConexion  DateTime?
+  ip              String?
+  firmware        String?
+  /// usuarios y rostros que reporta el equipo
+  usuarios        Int?
+  rostros         Int?
+  attlogStamp     String?
+  operlogStamp    String?
+  /// última vez que se pidió la lista completa de usuarios al equipo
+  inventarioEn    DateTime?
+  createdAt       DateTime           @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@rls
+}
+
+/// Qué usuarios hay dentro de cada checador (según lo que reporta y lo que el sistema le mandó).
+model ChecadorUsuario {
+  id        Int       @id @default(autoincrement())
+  sn        String
+  pin       String
+  nombre    String?
+  /// socio del sistema (null = usuario ajeno al sistema)
+  perfilId  Uuid?
+  /// versión de la foto que tiene el equipo (= Perfil.rostroEn al enviarla)
+  rostroEn  DateTime?
+  /// alguien lo borró a mano en el equipo: cuenta (todo el usuario) | rostro (solo la cara).
+  /// El sistema lo respeta y no lo repone hasta que recepción lo vuelva a cargar.
+  quitado   String?
+  quitadoEn DateTime?
+  updatedAt temporal.UpdatedAt
+
+  @@unique([sn, pin])
+  @@rls
+}
+
+/// Cola de comandos para el checador; el equipo los recoge en GET /iclock/getrequest.
+model ComandoChecador {
+  id           Int       @id @default(autoincrement())
+  sn           String
+  /// alta | rostro | baja | consulta | consulta_rostros | abrir | info
+  tipo         String
+  pin          String?
+  perfilId     Uuid?
+  /// texto del comando (el de rostro se arma al enviarlo, con la foto)
+  comando      String?
+  /// pendiente | enviado | ok | error
+  estado       String    @default("pendiente")
+  intentos     Int       @default(0)
+  codigo       Int?
+  enviadoEn    DateTime?
+  respondidoEn DateTime?
+  createdAt    DateTime  @default(now()) @onCreate(now())
+
+  @@rls
+}
+
+/// Bitácora de seguridad: CADA acceso que reporta el checador, aunque no sume asistencia.
+model AccesoChecador {
+  id           Int      @id @default(autoincrement())
+  sn           String
+  sedeId       String
+  pin          String
+  perfilId     Uuid?
+  /// hora del equipo (hora de México) convertida a UTC
+  hora         DateTime
+  /// método: 15 rostro, 25 palma, 1 huella, 3 contraseña, 4 tarjeta…
+  verificacion Int?
+  /// sumó la asistencia del día (solo el primer acceso del día)
+  contado      Boolean  @default(false)
+  /// sin_membresia | ajeno (no es socio del sistema)
+  alerta       String?
+  /// volvió a pasar la cara en menos de 2 minutos: queda registrado pero no cuenta como otra entrada
+  repetido     Boolean  @default(false)
+  createdAt    DateTime @default(now()) @onCreate(now())
+
+  @@unique([sn, pin, hora])
+  @@rls
+}
+
+/// Cada vez que recepción abre la puerta desde el sistema (no por el checador).
+model AperturaPuerta {
+  id              Int      @id @default(autoincrement())
+  sedeId          String
+  sn              String
+  /// cuenta que pulsó el botón
+  actorPerfilId   Uuid?
+  /// recepcionista del turno abierto (la persona responsable)
+  recepcionistaId Int?
+  turnoId         Int?
+  /// visita | socio | proveedor | personal | emergencia | otro
+  motivo          String
+  detalle         String?
+  /// socio o visita a quien se le abrió
+  perfilId        Uuid?
+  paseId          Int?
+  comandoId       Int?
+  /// pendiente | ok | error
+  resultado       String   @default("pendiente")
+  /// comportamiento raro: se resalta para el admin
+  sospechosa      Boolean  @default(false)
+  razones         String?
+  createdAt       DateTime @default(now()) @onCreate(now())
+
+  @@rls
+}
+
+/// Pase de un solo uso para abrirle la puerta a una visita vendida en recepción.
+model PaseVisita {
+  id        Int       @id @default(autoincrement())
+  sedeId    String
+  /// si la venta se hizo a nombre de un socio
+  perfilId  Uuid?
+  pagoId    Int?
+  venceEn   DateTime
+  usadoEn   DateTime?
+  createdAt DateTime  @default(now()) @onCreate(now())
 
   @@rls
 }

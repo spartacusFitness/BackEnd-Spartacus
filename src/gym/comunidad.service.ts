@@ -3,7 +3,17 @@ import { BitacoraService } from '../common/bitacora.service.js';
 import { aFecha, finDelDia, hoy, sumarDias, ymd } from '../common/fechas.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { GymService, type Actor } from './gym.service.js';
+import { calcularRacha } from './coach.service.js';
 import { calcularLogros, nombrePublico } from './logros.js';
+
+/** Categorías del ranking de la sede (solo participan quienes lo activan). */
+export const CATEGORIAS_RANKING = [
+  { clave: 'asistencia', titulo: 'Asistencia del mes', unidad: ['día', 'días'] },
+  { clave: 'racha', titulo: 'Racha actual', unidad: ['día', 'días'] },
+  { clave: 'medallas', titulo: 'Medallas', unidad: ['medalla', 'medallas'] },
+  { clave: 'retos', titulo: 'Retos cumplidos', unidad: ['reto', 'retos'] },
+] as const;
+export type CategoriaRanking = (typeof CATEGORIAS_RANKING)[number]['clave'];
 
 const inicioDelDia = (dia: string) => new Date(`${dia}T00:00:00-06:00`);
 
@@ -34,13 +44,14 @@ export class ComunidadService {
   /* ---------------- Socio: todo lo de Comunidad en una llamada ---------------- */
 
   async comunidad(perfilId: string, sedeId: string) {
-    const [perfil, cal, mediciones, diasTodos, retos, ranking] = await Promise.all([
+    const [perfil, cal, mediciones, diasTodos, retos, ranking, rankings] = await Promise.all([
       this.orm.Perfil.where({ id: perfilId }).select('objetivo', 'enRanking', 'apodo', 'nombre').first(),
       this.gym.calendario(sedeId),
       this.orm.Medicion.where({ perfilId }).orderBy([(m) => m.fecha.asc(), (m) => m.id.asc()]).select('pesoGr').all(),
       this.dias([perfilId]),
       this.retosDelSocio(perfilId, sedeId),
       this.ranking(sedeId, perfilId),
+      this.rankings(sedeId, perfilId),
     ]);
     if (!perfil) throw new NotFoundException('Perfil no encontrado.');
     const logros = calcularLogros({
@@ -51,7 +62,73 @@ export class ComunidadService {
       pesoActual: mediciones.length ? mediciones.at(-1)!.pesoGr / 1000 : null,
       retosCumplidos: retos.filter((r) => r.cumplido).length,
     });
-    return { logros, ranking: { ...ranking, participo: perfil.enRanking, nombrePublico: nombrePublico(perfil.apodo, perfil.nombre) }, retos };
+    return { logros, rankings, ranking: { ...ranking, participo: perfil.enRanking, nombrePublico: nombrePublico(perfil.apodo, perfil.nombre) }, retos };
+  }
+
+  /**
+   * Rankings de la sede en varias categorías: asistencia del mes, racha actual, medallas (logros) y retos
+   * cumplidos. Solo cuentan quienes aceptaron aparecer. Top 10 por categoría + el lugar de quien consulta.
+   */
+  async rankings(sedeId: string, perfilId: string) {
+    const socios = await this.orm.RolAsignado.where({ sedeId, rol: 'socio' }).select('perfilId').all();
+    const perfiles = socios.length
+      ? await this.orm.Perfil.where((p) => p.id.in(socios.map((s) => s.perfilId))).where({ enRanking: true }).select('id', 'apodo', 'nombre', 'fotoUrl', 'objetivo').all()
+      : [];
+    const ids = perfiles.map((p) => p.id);
+    const [cal, dias, mediciones, retos, inscripciones] = await Promise.all([
+      this.gym.calendario(sedeId),
+      this.dias(ids),
+      ids.length ? this.orm.Medicion.where((m) => m.perfilId.in(ids)).orderBy([(m) => m.fecha.asc(), (m) => m.id.asc()]).select('perfilId', 'pesoGr').all() : Promise.resolve([]),
+      this.orm.Reto.where({ sedeId }).select('id', 'meta', 'desde', 'hasta').all(),
+      ids.length ? this.orm.RetoInscripcion.where((i) => i.perfilId.in(ids)).select('retoId', 'perfilId').all() : Promise.resolve([]),
+    ]);
+    const mes = hoy().slice(0, 8) + '01';
+    const retoPorId = new Map(retos.map((r) => [r.id, r]));
+    const valores = new Map<CategoriaRanking, Map<string, number>>(CATEGORIAS_RANKING.map((c) => [c.clave, new Map()]));
+    for (const p of perfiles) {
+      const d = dias.get(p.id)!;
+      const pesos = mediciones.filter((m) => m.perfilId === p.id);
+      // Reto cumplido: inscrito y con días suficientes dentro de sus fechas.
+      const cumplidos = inscripciones.filter((i) => {
+        const r = i.perfilId === p.id ? retoPorId.get(i.retoId) : undefined;
+        if (!r) return false;
+        const [a, b] = [ymd(r.desde), ymd(r.hasta)];
+        let n = 0;
+        for (const x of d) if (x >= a && x <= b) n++;
+        return n >= r.meta;
+      }).length;
+      const logros = calcularLogros({
+        dias: d,
+        cal,
+        objetivo: p.objetivo,
+        pesoInicial: pesos.length ? pesos[0].pesoGr / 1000 : null,
+        pesoActual: pesos.length ? pesos.at(-1)!.pesoGr / 1000 : null,
+        retosCumplidos: cumplidos,
+      });
+      valores.get('asistencia')!.set(p.id, [...d].filter((x) => x >= mes).length);
+      valores.get('racha')!.set(p.id, calcularRacha(d, cal).consecutiva);
+      valores.get('medallas')!.set(p.id, logros.filter((l) => l.obtenido).length);
+      valores.get('retos')!.set(p.id, cumplidos);
+    }
+    const info = new Map(perfiles.map((p) => [p.id, { nombre: nombrePublico(p.apodo, p.nombre), fotoUrl: p.fotoUrl }]));
+    return CATEGORIAS_RANKING.map((c) => {
+      const tabla = [...valores.get(c.clave)!.entries()]
+        .filter(([, v]) => v > 0)
+        .map(([id, valor]) => ({ id, valor, ...info.get(id)! }))
+        .sort((a, b) => b.valor - a.valor || a.nombre.localeCompare(b.nombre));
+      // Mismo valor = mismo lugar.
+      let lugar = 0;
+      const conLugar = tabla.map((x, i) => ({ ...x, lugar: i > 0 && x.valor === tabla[i - 1].valor ? lugar : (lugar = i + 1) }));
+      const yo = conLugar.find((x) => x.id === perfilId) ?? null;
+      return {
+        clave: c.clave,
+        titulo: c.titulo,
+        unidad: c.unidad,
+        participantes: conLugar.length,
+        top: conLugar.slice(0, 10).map(({ id, ...x }) => ({ ...x, soyYo: id === perfilId })),
+        miLugar: yo ? { lugar: yo.lugar, valor: yo.valor } : null,
+      };
+    });
   }
 
   /** Aparecer o no en el ranking (opcional, apagado por defecto). */

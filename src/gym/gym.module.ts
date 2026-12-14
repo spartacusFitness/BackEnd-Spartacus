@@ -7,6 +7,7 @@ import { ComunidadService } from './comunidad.service.js';
 import { CoachController } from './coach.controller.js';
 import { CoachService } from './coach.service.js';
 import { GymService } from './gym.service.js';
+import { MuroService } from './muro.service.js';
 import { RecepcionController } from './recepcion.controller.js';
 import { ReportesController } from './reportes.controller.js';
 import { ReportesService } from './reportes.service.js';
@@ -17,7 +18,7 @@ import { TiendaService } from './tienda.service.js';
 @Module({
   imports: [AuthModule],
   controllers: [AdminController, CoachController, ComunidadController, RecepcionController, SocioController, TiendaController, ReportesController],
-  providers: [GymService, CoachService, ComunidadService, BitacoraService, TiendaService, ReportesService],
+  providers: [GymService, CoachService, ComunidadService, MuroService, BitacoraService, TiendaService, ReportesService],
   exports: [GymService, BitacoraService, TiendaService],
 })
 export class GymModule {}

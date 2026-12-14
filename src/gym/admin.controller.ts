@@ -188,9 +188,10 @@ export class AdminController {
   /* ---------- Bitácora ---------- */
 
   @Get(':id/bitacora')
-  async verBitacora(@Req() req: AuthedRequest, @Param('id') id: string, @Query('limite') limite?: string) {
+  async verBitacora(@Req() req: AuthedRequest, @Param('id') id: string, @Query('limite') limite?: string, @Query('tipo') tipo?: string) {
     exigirRolEn(req.auth, id, [...GESTION]);
-    const filas = await this.bitacora.listar(id, Number(limite) || 100);
+    const t = tipo === 'ventas' || tipo === 'incidencias' || tipo === 'otros' ? tipo : undefined;
+    const filas = await this.bitacora.listar(id, Number(limite) || 100, t);
     return filas.map((b) => ({ ...b, datos: b.datos ? JSON.parse(b.datos) : null }));
   }
 }
