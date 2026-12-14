@@ -31,3 +31,6 @@ export const comentarioSchema = z.object({
 export const animoSchema = z.object({ si: z.boolean() });
 export const reporteSchema = z.object({ motivo: opcional(200) });
 export const moderarSchema = z.object({ oculta: z.boolean() });
+
+export const seguirSchema = z.object({ si: z.boolean() });
+export const perfilIdSchema = z.uuid({ error: 'Perfil inválido.' });

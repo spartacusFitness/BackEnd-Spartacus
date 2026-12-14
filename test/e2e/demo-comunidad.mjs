@@ -1,6 +1,7 @@
 // Datos de DEMOSTRACIÓN de la red social (muro, ánimos, comentarios, reportes, retos y rankings).
 // Uso (backend corriendo en :3000):
 //   node test/e2e/demo-comunidad.mjs           → crea la sede "prueba-demo" con 8 socios ficticios y su actividad
+//   node test/e2e/demo-comunidad.mjs --social  → solo agrega seguidores, notificaciones y una promo a una demo ya creada
 //   node test/e2e/demo-comunidad.mjs --borrar  → borra la sede, sus fotos y las cuentas *.demo@ejemplo.com
 // AISLADA: todo vive en la sede "prueba-demo" (Los Cabos, lejos de las reales). No toca Dolores, San Felipe ni San Luis.
 // Socios: <nombre>.demo@ejemplo.com, contraseña Demo-1234.
@@ -15,7 +16,7 @@ const SB = process.env.SUPABASE_URL, PUB = process.env.SUPABASE_PUBLISHABLE_KEY,
 const API = 'http://localhost:3000';
 const SEDE = 'prueba-demo';
 const PASS = 'Demo-1234';
-const COORDS = { lat: 22.89, lng: -109.91 };
+const COORDS = { lat: 25.0, lng: -112.5 }; // en el mar frente a Baja California: lejos de las reales y de las pruebas (22.89,-109.91)
 const BACK = new URL('../..', import.meta.url);
 const admin = (path, init = {}) => fetch(`${SB}/auth/v1${path}`, { ...init, headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}`, 'Content-Type': 'application/json' } });
 
@@ -39,7 +40,6 @@ if (process.argv.includes('--borrar')) {
 
 const { db } = await import('../../dist/prisma/db.js');
 const o = db.orm.public;
-if (await o.Sede.first({ id: SEDE })) { console.error(`La sede ${SEDE} ya existe. Bórrala antes con --borrar.`); process.exit(1); }
 for (let i = 0; i < 40; i++) { try { await fetch(API); break; } catch { await new Promise((r) => setTimeout(r, 500)); } }
 
 const b64url = (b) => Buffer.from(b).toString('base64url');
@@ -94,6 +94,61 @@ async function subirFoto(perfilId, cuando) {
   if (!r.ok) throw new Error(`subir foto: ${r.status} ${await r.text()}`);
   return path;
 }
+
+/**
+ * Quién sigue a quién, sus avisos (nuevo seguidor y "publicó") y una promo de hoy (aviso de promo).
+ * Los avisos de hace más de 2 días quedan leídos; los recientes, sin leer.
+ */
+async function social(P) {
+  if ((await o.Seguimiento.where((x) => x.seguidorId.in(Object.values(P))).select('id').all()).length) {
+    console.log('seguimientos demo: ya existían, no se tocan');
+    return;
+  }
+  const { daniela, enrique, mario, lupita, rocio, javier, sofia, karla } = P;
+  const sigue = [
+    // [seguidor, seguido, hace días]
+    [enrique, daniela, 20], [mario, daniela, 15], [lupita, daniela, 12], [karla, daniela, 1],
+    [daniela, enrique, 25], [mario, enrique, 18], [javier, enrique, 10], [karla, enrique, 1],
+    [rocio, lupita, 9], [sofia, lupita, 6], [daniela, lupita, 4],
+    [daniela, mario, 14], [enrique, javier, 7], [lupita, rocio, 3],
+    [daniela, karla, 0], [enrique, karla, 0],
+  ];
+  const leida = (d) => Date.now() - d.getTime() > 2 * 86400000;
+  for (const [seguidorId, seguidoId, d] of sigue) {
+    const createdAt = hace(d, 21, (d * 7) % 60);
+    await o.Seguimiento.create({ seguidorId, seguidoId, createdAt });
+    await o.Notificacion.create({ perfilId: seguidoId, tipo: 'seguidor', actorPerfilId: seguidorId, clave: `seguidor:${seguidorId}`, leida: leida(createdAt), createdAt });
+  }
+  // "X publicó": para cada publicación visible, a quienes ya seguían a su autor en ese momento
+  const pubs = await o.Publicacion.where({ sedeId: SEDE, oculta: false }).select('id', 'perfilId', 'createdAt').all();
+  let n = 0;
+  for (const pb of pubs) {
+    for (const [seguidorId, seguidoId, d] of sigue) {
+      if (seguidoId !== pb.perfilId || hace(d, 21, (d * 7) % 60) > pb.createdAt) continue;
+      const createdAt = new Date(pb.createdAt.getTime() + 1000);
+      await o.Notificacion.create({ perfilId: seguidorId, tipo: 'publicacion', actorPerfilId: pb.perfilId, publicacionId: pb.id, leida: leida(createdAt), createdAt });
+      n++;
+    }
+  }
+  if (!(await o.Promocion.where({ sedeId: SEDE }).select('id').first())) {
+    await o.Promocion.create({ sedeId: SEDE, nombre: 'Proteína + shaker', descripcion: 'Solo hoy en recepción.', precio: 59900 });
+  }
+  console.log(`social: ${sigue.length} seguimientos, ${sigue.length + n} notificaciones, 1 promo de hoy`);
+}
+
+if (process.argv.includes('--social')) {
+  const P = {};
+  for (const s of SOCIOS) {
+    const p = await o.Perfil.where({ email: s.email }).select('id').first();
+    if (!p) { console.error(`Falta ${s.email}: crea la demo primero (sin --social).`); process.exit(1); }
+    P[s.email.split('.')[0]] = p.id;
+  }
+  if (!(await o.Sede.first({ id: SEDE }))) { console.error('No existe la sede demo.'); process.exit(1); }
+  await social(P);
+  await db.close();
+  process.exit(0);
+}
+if (await o.Sede.first({ id: SEDE })) { console.error(`La sede ${SEDE} ya existe. Bórrala antes con --borrar (o usa --social para solo agregar seguidores).`); process.exit(1); }
 
 try {
   // ---------- Sede, plan y retos ----------
@@ -178,6 +233,7 @@ try {
   for (const [k, perfilId] of [daniela, enrique, lupita].entries()) await o.PublicacionReporte.create({ publicacionId: spam.id, perfilId, motivo: 'spam', createdAt: min(spam.cuando, 20 + k * 10) });
   await o.Publicacion.where({ id: spam.id }).update({ oculta: true });
   await o.PublicacionReporte.create({ publicacionId: ids[1].id, perfilId: sofia, motivo: 'no es del gym', createdAt: min(ids[1].cuando, 60) });
+  await social(P);
 
   console.log(`\nListo: sede ${SEDE} ("Demo Comunidad") con ${SOCIOS.length} socios, ${posts.length} publicaciones (${posts.filter((p) => p[4]).length} con foto), ${comentarios.length} comentarios, 2 retos.`);
   console.log(`Entra como socio con cualquiera de: ${SOCIOS.map((s) => s.email).join(', ')} — contraseña ${PASS}`);

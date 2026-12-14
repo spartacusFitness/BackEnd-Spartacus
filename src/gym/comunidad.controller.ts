@@ -3,9 +3,10 @@ import { AuthGuard, type AuthedRequest } from '../auth/auth.guard.js';
 import { parse } from '../auth/auth.schemas.js';
 import { exigirRolEn, tieneRolEn } from '../common/permisos.js';
 import { CoachService } from './coach.service.js';
-import { animoSchema, comentarioSchema, mensajeSchema, moderarSchema, publicacionSchema, rankingSchema, reporteSchema, retoCrearSchema, retoEditarSchema } from './comunidad.schemas.js';
+import { animoSchema, comentarioSchema, mensajeSchema, moderarSchema, perfilIdSchema, publicacionSchema, rankingSchema, reporteSchema, retoCrearSchema, retoEditarSchema, seguirSchema } from './comunidad.schemas.js';
 import { MuroService } from './muro.service.js';
 import { ComunidadService } from './comunidad.service.js';
+import { SocialService } from './social.service.js';
 
 const GESTION = ['admin', 'encargado'] as const;
 
@@ -16,7 +17,13 @@ export class ComunidadController {
     private readonly comunidad: ComunidadService,
     private readonly coach: CoachService,
     private readonly muro: MuroService,
+    private readonly social: SocialService,
   ) {}
+
+  /** ':id' del perfil: 'yo' o el uuid de otro socio. */
+  private otro(req: AuthedRequest, id: string) {
+    return id === 'yo' ? req.auth.perfilId : parse(perfilIdSchema, id);
+  }
 
   /** Sede del socio + membresía vigente (sin ella la app queda bloqueada). */
   private async socioActivo(req: AuthedRequest) {
@@ -127,6 +134,54 @@ export class ComunidadController {
   @Post('yo/muro/:id/reporte')
   async reportar(@Req() req: AuthedRequest, @Param('id', ParseIntPipe) id: number, @Body() body: unknown) {
     return this.muro.reportar(req.auth.perfilId, await this.socioActivo(req), id, parse(reporteSchema, body ?? {}).motivo ?? null);
+  }
+
+  /* ---------------- Seguir, perfiles y notificaciones (socio) ---------------- */
+
+  /** GET /yo/perfiles/:id — perfil público de un socio de su sede ('yo' = el propio). */
+  @Get('yo/perfiles/:id')
+  async perfil(@Req() req: AuthedRequest, @Param('id') id: string) {
+    return this.social.perfil(req.auth.perfilId, await this.socioActivo(req), this.otro(req, id));
+  }
+
+  @Get('yo/perfiles/:id/publicaciones')
+  async publicacionesDe(@Req() req: AuthedRequest, @Param('id') id: string, @Query('antesDe') antesDe?: string) {
+    const n = Number(antesDe);
+    return this.social.publicacionesDe(req.auth.perfilId, await this.socioActivo(req), this.otro(req, id), Number.isInteger(n) && n > 0 ? n : null);
+  }
+
+  @Get('yo/perfiles/:id/seguidores')
+  async seguidores(@Req() req: AuthedRequest, @Param('id') id: string) {
+    return this.social.lista(req.auth.perfilId, await this.socioActivo(req), this.otro(req, id), 'seguidores');
+  }
+
+  @Get('yo/perfiles/:id/siguiendo')
+  async siguiendo(@Req() req: AuthedRequest, @Param('id') id: string) {
+    return this.social.lista(req.auth.perfilId, await this.socioActivo(req), this.otro(req, id), 'siguiendo');
+  }
+
+  /** PUT /yo/perfiles/:id/seguir { si } — seguir o dejar de seguir (le llega un aviso al seguirlo). */
+  @Put('yo/perfiles/:id/seguir')
+  async seguir(@Req() req: AuthedRequest, @Param('id') id: string, @Body() body: unknown) {
+    return this.social.seguir(req.auth.perfilId, await this.socioActivo(req), parse(perfilIdSchema, id), parse(seguirSchema, body).si);
+  }
+
+  @Get('yo/notificaciones')
+  async notificaciones(@Req() req: AuthedRequest) {
+    return this.social.notificaciones(req.auth.perfilId, await this.socioActivo(req));
+  }
+
+  @Get('yo/notificaciones/pendientes')
+  async notificacionesPendientes(@Req() req: AuthedRequest) {
+    return { n: await this.social.pendientes(req.auth.perfilId, await this.socioActivo(req)) };
+  }
+
+  /** POST /yo/notificaciones/leidas — marca todas como leídas. */
+  @Post('yo/notificaciones/leidas')
+  @HttpCode(204)
+  async notificacionesLeidas(@Req() req: AuthedRequest) {
+    await this.socioActivo(req);
+    await this.social.marcarLeidas(req.auth.perfilId);
   }
 
   /* ---------------- Muro: moderación (admin y encargado de la sede) ---------------- */

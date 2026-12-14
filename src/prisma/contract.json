@@ -64,6 +64,10 @@
       "model": "MovimientoInventario",
       "namespace": "public"
     },
+    "Notificacion": {
+      "model": "Notificacion",
+      "namespace": "public"
+    },
     "Pago": {
       "model": "Pago",
       "namespace": "public"
@@ -146,6 +150,10 @@
     },
     "Sede": {
       "model": "Sede",
+      "namespace": "public"
+    },
+    "Seguimiento": {
+      "model": "Seguimiento",
       "namespace": "public"
     },
     "Solicitud": {
@@ -2318,6 +2326,175 @@
               "table": "MovimientoInventario"
             }
           },
+          "Notificacion": {
+            "fields": {
+              "actorPerfilId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "clave": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "leida": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "perfilId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "promocionId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicacionId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "actor": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "actorPerfilId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Perfil",
+                  "namespace": "public"
+                }
+              },
+              "perfil": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "perfilId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Perfil",
+                  "namespace": "public"
+                }
+              },
+              "promocion": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "promocionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Promocion",
+                  "namespace": "public"
+                }
+              },
+              "publicacion": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "publicacionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Publicacion",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actorPerfilId": {
+                  "column": "actorPerfilId"
+                },
+                "clave": {
+                  "column": "clave"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "leida": {
+                  "column": "leida"
+                },
+                "perfilId": {
+                  "column": "perfilId"
+                },
+                "promocionId": {
+                  "column": "promocionId"
+                },
+                "publicacionId": {
+                  "column": "publicacionId"
+                },
+                "tipo": {
+                  "column": "tipo"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Notificacion"
+            }
+          },
           "Pago": {
             "fields": {
               "createdAt": {
@@ -2870,6 +3047,36 @@
                   "namespace": "public"
                 }
               },
+              "notifActor": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "actorPerfilId"
+                  ]
+                },
+                "to": {
+                  "model": "Notificacion",
+                  "namespace": "public"
+                }
+              },
+              "notificaciones": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "perfilId"
+                  ]
+                },
+                "to": {
+                  "model": "Notificacion",
+                  "namespace": "public"
+                }
+              },
               "publicaciones": {
                 "cardinality": "1:N",
                 "on": {
@@ -2989,6 +3196,36 @@
                 },
                 "to": {
                   "model": "Sede",
+                  "namespace": "public"
+                }
+              },
+              "seguidores": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "seguidoId"
+                  ]
+                },
+                "to": {
+                  "model": "Seguimiento",
+                  "namespace": "public"
+                }
+              },
+              "siguiendo": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "seguidorId"
+                  ]
+                },
+                "to": {
+                  "model": "Seguimiento",
                   "namespace": "public"
                 }
               },
@@ -3586,6 +3823,21 @@
               }
             },
             "relations": {
+              "notificaciones": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "promocionId"
+                  ]
+                },
+                "to": {
+                  "model": "Notificacion",
+                  "namespace": "public"
+                }
+              },
               "productos": {
                 "cardinality": "1:N",
                 "on": {
@@ -3827,6 +4079,21 @@
                 },
                 "to": {
                   "model": "PublicacionComentario",
+                  "namespace": "public"
+                }
+              },
+              "notificaciones": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "publicacionId"
+                  ]
+                },
+                "to": {
+                  "model": "Notificacion",
                   "namespace": "public"
                 }
               },
@@ -5511,6 +5778,93 @@
               "table": "Sede"
             }
           },
+          "Seguimiento": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "seguidoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "seguidorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "seguido": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "seguidoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Perfil",
+                  "namespace": "public"
+                }
+              },
+              "seguidor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "seguidorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Perfil",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "seguidoId": {
+                  "column": "seguidoId"
+                },
+                "seguidorId": {
+                  "column": "seguidorId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Seguimiento"
+            }
+          },
           "Solicitud": {
             "fields": {
               "createdAt": {
@@ -5925,6 +6279,11 @@
               "namespaceId": "public",
               "tableName": "MovimientoInventario"
             },
+            "Notificacion": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "Notificacion"
+            },
             "Pago": {
               "kind": "rls",
               "namespaceId": "public",
@@ -6029,6 +6388,11 @@
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "Sede"
+            },
+            "Seguimiento": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "Seguimiento"
             },
             "Solicitud": {
               "kind": "rls",
@@ -7637,6 +8001,208 @@
                 ]
               },
               "uniques": []
+            },
+            "Notificacion": {
+              "columns": {
+                "actorPerfilId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "clave": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "leida": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "perfilId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "promocionId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "publicacionId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Notificacion_perfilId_idx_18f1fe5e"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "perfilId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Notificacion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Perfil"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Notificacion_actorPerfilId_idx_cfaaa28e"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "actorPerfilId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Notificacion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Perfil"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Notificacion_publicacionId_idx_a4fbf198"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "publicacionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Notificacion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Publicacion"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Notificacion_promocionId_idx_e1ac82c7"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "promocionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Notificacion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Promocion"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "actorPerfilId"
+                  ],
+                  "name": "Notificacion_actorPerfilId_idx_cfaaa28e",
+                  "prefix": "Notificacion_actorPerfilId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "perfilId",
+                    "createdAt"
+                  ],
+                  "name": "Notificacion_perfilId_createdAt_idx_86ea0652",
+                  "prefix": "Notificacion_perfilId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "perfilId"
+                  ],
+                  "name": "Notificacion_perfilId_idx_18f1fe5e",
+                  "prefix": "Notificacion_perfilId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "promocionId"
+                  ],
+                  "name": "Notificacion_promocionId_idx_e1ac82c7",
+                  "prefix": "Notificacion_promocionId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "publicacionId"
+                  ],
+                  "name": "Notificacion_publicacionId_idx_a4fbf198",
+                  "prefix": "Notificacion_publicacionId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "perfilId",
+                    "clave"
+                  ]
+                }
+              ]
             },
             "Pago": {
               "checks": [
@@ -10015,6 +10581,114 @@
               },
               "uniques": []
             },
+            "Seguimiento": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "seguidoId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "seguidorId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Seguimiento_seguidorId_idx_e75f5aa2"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "seguidorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Seguimiento"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Perfil"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Seguimiento_seguidoId_idx_da691cf6"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "seguidoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Seguimiento"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Perfil"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "seguidoId"
+                  ],
+                  "name": "Seguimiento_seguidoId_idx_da691cf6",
+                  "prefix": "Seguimiento_seguidoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "seguidorId"
+                  ],
+                  "name": "Seguimiento_seguidorId_idx_e75f5aa2",
+                  "prefix": "Seguimiento_seguidorId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "seguidorId",
+                    "seguidoId"
+                  ]
+                }
+              ]
+            },
             "Solicitud": {
               "checks": [
                 {
@@ -10386,10 +11060,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cc3346bfca8b66a18faa1b56efd518df2bbc18b10a13bcd360524e3dc0ac3f9f"
+    "storageHash": "0d6723c2a98c73f614baf57528cfe44d7881b2ab4abca9a3be1d222debc2b56d"
   },
   "execution": {
-    "executionHash": "fb3bcc9071cf34d1836bf65182fcfd2b4c8fce5c81110cbb3e050560edc7852d",
+    "executionHash": "bea4b26019fd705b42abd4551e30198151936538e49df59bfb8f2d0411c23fc1",
     "mutations": {
       "defaults": [
         {
@@ -10647,6 +11321,20 @@
           },
           "ref": {
             "entry": "MovimientoInventario",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Notificacion",
             "field": "createdAt",
             "namespace": "public"
           }
@@ -11072,6 +11760,20 @@
           "ref": {
             "entry": "Sede",
             "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Seguimiento",
+            "field": "createdAt",
             "namespace": "public"
           }
         },

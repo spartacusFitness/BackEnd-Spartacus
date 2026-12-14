@@ -15,6 +15,8 @@ export const REPORTES_PARA_OCULTAR = 3;
 /** Publicaciones por socio al día (evita que alguien inunde el muro). */
 export const PUBLICACIONES_POR_DIA = 10;
 const POR_PAGINA = 20;
+/** Lo que publicaron quienes sigues en estas horas sale arriba del muro. */
+export const HORAS_DESTACADAS = 72;
 
 const storage = (ruta: string, init: { method?: string; body?: string } = {}) =>
   fetch(`${config.supabase.url}/storage/v1/${ruta}`, {
@@ -90,7 +92,35 @@ export class MuroService {
     if (antesDe) q = q.where((p) => p.id.lt(antesDe));
     if (!moderador) q = q.where((p) => or(p.oculta.eq(false), p.perfilId.eq(perfilId)));
     const filas = await q.orderBy((p) => p.id.desc()).limit(POR_PAGINA).all();
-    return { publicaciones: await this.armar(filas, perfilId, moderador), hayMas: filas.length === POR_PAGINA };
+    // `cursor` = última fila leída (para "Ver más"), aunque se haya movido arriba por ser de alguien que sigue.
+    const pagina = { hayMas: filas.length === POR_PAGINA, cursor: filas.at(-1)?.id ?? null };
+    if (moderador) return { publicaciones: await this.armar(filas, perfilId, true), ...pagina };
+
+    // Lo reciente de quienes sigue va primero (en la primera página) y no se repite en las siguientes.
+    const seguidos = (await this.orm.Seguimiento.where({ seguidorId: perfilId }).select('seguidoId').all()).map((x) => x.seguidoId);
+    const corte = new Date(Date.now() - HORAS_DESTACADAS * 3600_000);
+    const esDestacada = (f: { perfilId: string; createdAt: Date }) => seguidos.includes(f.perfilId) && f.createdAt >= corte;
+    let destacadas: typeof filas = [];
+    if (!antesDe && seguidos.length) {
+      destacadas = await this.orm.Publicacion.where({ sedeId, oculta: false })
+        .where((p) => p.perfilId.in(seguidos))
+        .where((p) => p.createdAt.gte(corte))
+        .orderBy((p) => p.id.desc())
+        .limit(POR_PAGINA)
+        .all();
+    }
+    const resto = filas.filter((f) => !esDestacada(f));
+    const [arriba, abajo] = await Promise.all([this.armar(destacadas, perfilId, false), this.armar(resto, perfilId, false)]);
+    return { publicaciones: [...arriba.map((p) => ({ ...p, deSeguido: true })), ...abajo], ...pagina };
+  }
+
+  /** Publicaciones de una persona (su perfil). Las ocultas solo las ve ella misma. */
+  async deAutor(sedeId: string, perfilId: string, autorId: string, antesDe: number | null) {
+    let q = this.orm.Publicacion.where({ sedeId, perfilId: autorId });
+    if (antesDe) q = q.where((p) => p.id.lt(antesDe));
+    if (autorId !== perfilId) q = q.where({ oculta: false });
+    const filas = await q.orderBy((p) => p.id.desc()).limit(POR_PAGINA).all();
+    return { publicaciones: await this.armar(filas, perfilId, false), hayMas: filas.length === POR_PAGINA, cursor: filas.at(-1)?.id ?? null };
   }
 
   /** Publicaciones reportadas u ocultas (para la administración de la sede). */
@@ -109,13 +139,15 @@ export class MuroService {
     if (!filas.length) return [];
     const pids = filas.map((f) => f.id);
     const autores = [...new Set(filas.map((f) => f.perfilId))];
-    const [perfiles, reacciones, comentarios, reportes] = await Promise.all([
+    const [perfiles, reacciones, comentarios, reportes, sigo] = await Promise.all([
       this.orm.Perfil.where((p) => p.id.in(autores)).select('id', 'apodo', 'nombre', 'fotoUrl').all(),
       this.orm.PublicacionReaccion.where((r) => r.publicacionId.in(pids)).select('publicacionId', 'perfilId').all(),
       this.orm.PublicacionComentario.where((c) => c.publicacionId.in(pids)).select('publicacionId').all(),
       this.orm.PublicacionReporte.where((r) => r.publicacionId.in(pids)).select('publicacionId', 'perfilId').all(),
+      this.orm.Seguimiento.where({ seguidorId: perfilId }).where((s) => s.seguidoId.in(autores)).select('seguidoId').all(),
     ]);
-    const autor = new Map(perfiles.map((p) => [p.id, { nombre: nombrePublico(p.apodo, p.nombre), fotoUrl: p.fotoUrl }]));
+    const siguiendo = new Set(sigo.map((s) => s.seguidoId));
+    const autor = new Map(perfiles.map((p) => [p.id, { id: p.id, nombre: nombrePublico(p.apodo, p.nombre), fotoUrl: p.fotoUrl, loSigo: siguiendo.has(p.id) }]));
     const cuenta = <T extends { publicacionId: number }>(xs: T[], id: number) => xs.filter((x) => x.publicacionId === id).length;
     return filas.map((f) => ({
       id: f.id,
@@ -123,7 +155,7 @@ export class MuroService {
       texto: f.texto,
       fotoUrl: urlMuro(f.fotoPath),
       insignia: f.ref ? (JSON.parse(f.ref) as Insignia) : null,
-      autor: autor.get(f.perfilId) ?? { nombre: 'Socio', fotoUrl: null },
+      autor: autor.get(f.perfilId) ?? { id: f.perfilId, nombre: 'Socio', fotoUrl: null, loSigo: false },
       mia: f.perfilId === perfilId,
       oculta: f.oculta,
       fecha: f.createdAt,
@@ -164,6 +196,15 @@ export class MuroService {
     }
     if (!x.texto && !x.fotoPath && !insignia) throw new BadRequestException('Escribe algo o agrega una foto.');
     const p = await this.orm.Publicacion.create({ sedeId, perfilId, tipo, texto: x.texto ?? null, fotoPath: x.fotoPath ?? null, ref: insignia ? JSON.stringify(insignia) : null });
+    // Aviso a quienes lo siguen (no detiene la publicación si falla).
+    const seguidores = await this.orm.Seguimiento.where({ seguidoId: perfilId }).select('seguidorId').all();
+    if (seguidores.length) {
+      try {
+        await this.orm.Notificacion.createAll(seguidores.map((s) => ({ perfilId: s.seguidorId, tipo: 'publicacion', actorPerfilId: perfilId, publicacionId: p.id })));
+      } catch (e) {
+        this.log.warn(`No se pudieron crear los avisos de la publicación ${p.id}: ${String(e)}`);
+      }
+    }
     const [armada] = await this.armar([p], perfilId, false);
     return armada;
   }

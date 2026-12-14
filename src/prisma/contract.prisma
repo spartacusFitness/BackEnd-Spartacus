@@ -162,6 +162,7 @@ model Promocion {
   imagenPath  String?
   activa      Boolean             @default(true)
   productos   PromocionProducto[]
+  notificaciones Notificacion[]
   createdAt   DateTime            @default(now()) @onCreate(now())
   updatedAt   temporal.UpdatedAt
 
@@ -228,6 +229,10 @@ model Perfil {
   reacciones      PublicacionReaccion[]
   comentarios     PublicacionComentario[]
   reportes        PublicacionReporte[]
+  siguiendo       Seguimiento[]          @relation("sigue")
+  seguidores      Seguimiento[]          @relation("seguido")
+  notificaciones  Notificacion[]         @relation("destino")
+  notifActor      Notificacion[]         @relation("actor")
   salud           Salud?
   mediciones      Medicion[]
   rutinas         Rutina[]
@@ -617,6 +622,7 @@ model Publicacion {
   reacciones  PublicacionReaccion[]
   comentarios PublicacionComentario[]
   reportes    PublicacionReporte[]
+  notificaciones Notificacion[]
   createdAt   DateTime                @default(now()) @onCreate(now())
 
   @@index([sedeId, createdAt])
@@ -660,6 +666,43 @@ model PublicacionReporte {
   createdAt     DateTime    @default(now()) @onCreate(now())
 
   @@unique([publicacionId, perfilId])
+  @@rls
+}
+
+/// Un socio sigue a otro de su sede: sus publicaciones le salen primero en el muro.
+model Seguimiento {
+  id         Int      @id @default(autoincrement())
+  seguidorId Uuid
+  seguidor   Perfil   @relation("sigue", fields: [seguidorId], references: [id], onDelete: Cascade)
+  seguidoId  Uuid
+  seguido    Perfil   @relation("seguido", fields: [seguidoId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now()) @onCreate(now())
+
+  @@unique([seguidorId, seguidoId])
+  @@index([seguidoId])
+  @@rls
+}
+
+/// Aviso para un socio: alguien lo siguió, alguien que sigue publicó o hay una promo hoy en su sede.
+model Notificacion {
+  id            Int          @id @default(autoincrement())
+  perfilId      Uuid
+  perfil        Perfil       @relation("destino", fields: [perfilId], references: [id], onDelete: Cascade)
+  /// seguidor | publicacion | promo
+  tipo          String
+  actorPerfilId Uuid?
+  actor         Perfil?      @relation("actor", fields: [actorPerfilId], references: [id], onDelete: Cascade)
+  publicacionId Int?
+  publicacion   Publicacion? @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
+  promocionId   Int?
+  promocion     Promocion?   @relation(fields: [promocionId], references: [id], onDelete: Cascade)
+  /// evita repetir el mismo aviso (seguidor:<id>, promo:<id>:<día>)
+  clave         String?
+  leida         Boolean      @default(false)
+  createdAt     DateTime     @default(now()) @onCreate(now())
+
+  @@unique([perfilId, clave])
+  @@index([perfilId, createdAt])
   @@rls
 }
 

@@ -72,7 +72,7 @@ try {
   const plan = await A.call('POST', `/sedes/${SEDE}/planes`, { nombre: 'Mes', tipo: 'mes', duracionDias: 30, precio: 45000 });
   const socios = [];
   for (const [n, vigente] of [['Daniela Ramírez', true], ['Lupita Mendoza', true], ['Rocío Pérez', true], ['Mario Soto', true], ['Sin Membresía', false]]) {
-    const e = `${n.split(' ')[0].toLowerCase()}.mu.${T}@ejemplo.com`;
+    const e = `${n.split(' ')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')}.mu.${T}@ejemplo.com`;
     creados.push(await nuevaCuenta(e, { full_name: n, ubicacion: COORDS }));
     const p = await persona(e, 'Fuerte-1234');
     if (vigente) await o.Membresia.create({ perfilId: p.yo.id, sedeId: SEDE, planId: plan.body.id, inicio: new Date(`${menos(10)}T12:00:00Z`), fin: new Date(`${menos(-20)}T12:00:00Z`) });
